@@ -1,0 +1,29 @@
+# Python caches & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local datasets & generated model artifacts
+data/*.parquet
+data/*.xlsx
+data/*.zip
+data/*.csv
+results/artifacts.pkl
+results/*.pkl
+
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

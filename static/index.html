@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CartPulse — Hybrid Product Recommendation Engine</title>
+  <meta name="description" content="Modern hybrid product recommendation platform powered by implicit-feedback ALS and Item-KNN trained on 542K real retail transactions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ============ Sticky Navigation Bar ============ -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#overview" class="brand" aria-label="CartPulse home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">CartPulse</span>
+          <span class="brand-sub">Hybrid Engine</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#recommendations" class="nav-link">Recommendations</a>
+        <a href="#discover" class="nav-link">Discover</a>
+        <a href="#analytics" class="nav-link">Analytics</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-search" role="search">
+          <svg class="nav-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="header-search" type="search" placeholder="Search products..." aria-label="Quick product search" autocomplete="off" />
+        </div>
+
+        <dl class="livestats" id="livestats" aria-label="Model statistics">
+          <div class="stat-pill"><dt>Users</dt><dd id="stat-users">—</dd></div>
+          <div class="stat-pill"><dt>Items</dt><dd id="stat-items">—</dd></div>
+          <div class="stat-pill hide-md"><dt>Events</dt><dd id="stat-interactions">—</dd></div>
+          <div class="stat-pill accent"><dt>NDCG@10</dt><dd id="stat-ndcg">—</dd></div>
+        </dl>
+
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ============ Hero Section ============ -->
+    <section class="hero" id="overview">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Live Model · 542K Real Transactions · UCI Online Retail</span>
+          </div>
+          <h1 class="hero-title">Personalized product discovery, powered by real purchase behavior.</h1>
+          <p class="hero-sub">
+            CartPulse blends implicit-feedback matrix factorization (ALS from scratch) with item-to-item collaborative filtering. Select a real shopper to inspect their history and generate ranked recommendations—trained strictly on past orders with a 30-day temporal holdout.
+          </p>
+          <div class="hero-cta">
+            <a href="#recommendations" class="btn btn-primary">
+              Try Live Recommendations
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <a href="#discover" class="btn btn-secondary">Explore Product Catalog</a>
+          </div>
+
+          <div class="hero-categories" aria-label="Featured product categories">
+            <span class="cat-label">Popular catalog themes:</span>
+            <div class="cat-pills">
+              <a href="#discover" class="cat-pill" data-category-query="lantern">Home &amp; Lanterns</a>
+              <a href="#discover" class="cat-pill" data-category-query="heart">Hearts &amp; Decor</a>
+              <a href="#discover" class="cat-pill" data-category-query="cake">Kitchen &amp; Baking</a>
+              <a href="#discover" class="cat-pill" data-category-query="christmas">Seasonal &amp; Gifts</a>
+              <a href="#discover" class="cat-pill" data-category-query="bag">Bags &amp; Totes</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-summary-card" aria-label="Engine architecture overview">
+          <div class="summary-header">
+            <span class="summary-badge">Hybrid Ranker</span>
+            <span class="mono muted">0.6 ALS + 0.4 KNN</span>
+          </div>
+          <div class="summary-metrics">
+            <div class="summary-stat">
+              <span class="summary-stat-label">Latent Factors</span>
+              <span class="summary-stat-val">64-dim Implicit ALS</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-stat-label">Co-Purchase Graph</span>
+              <span class="summary-stat-val">Top-100 Item-KNN</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-stat-label">Confidence Weight</span>
+              <span class="summary-stat-val mono">1 + 40·log(1 + qty)</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-stat-label">Evaluation Split</span>
+              <span class="summary-stat-val">30-Day Temporal Holdout</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ Recommendation Dashboard ============ -->
+    <section class="section" id="recommendations" aria-labelledby="picker-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Recommendation Dashboard</p>
+            <h2 id="picker-title" class="section-title">Select a Shopper</h2>
+            <p class="section-sub">Pick a sampled customer or enter a Customer ID to view their training-set history and live hybrid recommendations.</p>
+          </div>
+          <button class="btn btn-outline" id="reshuffle" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" />
+              <line x1="4" y1="4" x2="9" y2="9" />
+            </svg>
+            Shuffle Shoppers
+          </button>
+        </div>
+
+        <div class="picker-panel card">
+          <div class="chips" id="customer-chips" role="listbox" aria-label="Sample customers">
+            <span class="chip skeleton">Loading shoppers…</span>
+          </div>
+          <form class="idform" id="idform" novalidate>
+            <div class="idform-field">
+              <label for="cust-input" class="visually-hidden">Customer ID</label>
+              <input id="cust-input" inputmode="numeric" pattern="[0-9]*" placeholder="Enter Customer ID (e.g. 17850)" autocomplete="off" aria-describedby="idform-error" />
+              <p class="field-error" id="idform-error" role="alert" hidden></p>
+            </div>
+            <button type="submit" class="btn btn-primary" id="recommend-btn">Get Recommendations</button>
+          </form>
+        </div>
+
+        <div class="notice" id="notice" role="alert" hidden></div>
+
+        <div class="dashboard-empty card" id="dashboard-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <h3>Choose a shopper to generate recommendations</h3>
+          <p class="muted">Select one of the sampled shoppers above or enter a Customer ID to view their purchase history and personalized hybrid recommendations.</p>
+        </div>
+
+        <section class="workbench" id="workbench" hidden>
+          <div class="bench-col card panel-card">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">Purchase History</h3>
+                <span class="mono muted" id="history-meta"></span>
+              </div>
+              <span class="badge-subtle" id="receipt-cust"></span>
+            </div>
+            <p class="panel-hint">Click any purchased item to explore similar products in the ALS latent space.</p>
+            <ol class="history-list" id="receipt-lines" aria-live="polite"></ol>
+            <div class="panel-foot mono muted">confidence = 1 + 40·log(1 + qty)</div>
+          </div>
+
+          <div class="bench-col card panel-card">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">Recommended Next</h3>
+                <span class="muted panel-sub" id="rec-meta">Ranked by hybrid score</span>
+              </div>
+              <span class="badge-mono">0.6 ALS + 0.4 KNN</span>
+            </div>
+            <div class="product-grid" id="tags" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ Product Discovery ============ -->
+    <section class="section section-alt" id="discover" aria-labelledby="explorer-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Product Discovery</p>
+            <h2 id="explorer-title" class="section-title">Explore the Catalog &amp; Latent Space</h2>
+            <p class="section-sub">Search any product in the catalog to inspect its nearest neighbors in the 64-dimensional ALS embedding—learned purely from co-purchase behavior.</p>
+          </div>
+        </div>
+
+        <div class="discovery-box card">
+          <form class="discovery-controls" id="search-form" role="search">
+            <div class="searchwrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+              </svg>
+              <input id="prod-search" type="search" placeholder="Search products (e.g. lantern, heart, cake, christmas)…" autocomplete="off" aria-label="Search products in catalog" />
+              <button type="button" class="search-clear" id="clear-search" aria-label="Clear product search" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+
+          <div class="discovery-themes" aria-label="Quick product themes">
+            <span class="cat-label">Filter by keyword:</span>
+            <div class="cat-pills">
+              <button type="button" class="cat-pill" data-category-query="lantern">Home &amp; Lanterns</button>
+              <button type="button" class="cat-pill" data-category-query="heart">Hearts &amp; Decor</button>
+              <button type="button" class="cat-pill" data-category-query="cake">Kitchen &amp; Baking</button>
+              <button type="button" class="cat-pill" data-category-query="christmas">Seasonal &amp; Gifts</button>
+              <button type="button" class="cat-pill" data-category-query="bag">Bags &amp; Totes</button>
+            </div>
+          </div>
+
+          <div class="notice" id="discovery-notice" role="alert" hidden></div>
+
+          <div class="discovery-empty" id="discovery-empty">
+            <p class="muted">Type at least 2 characters or pick a keyword theme above to search the product catalog.</p>
+          </div>
+
+          <div class="search-results-section" id="search-results-section" hidden>
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">Catalog Search Results</h3>
+                <span class="muted panel-sub" id="search-results-meta"></span>
+              </div>
+              <button type="button" class="btn btn-outline" id="clear-results-btn">Clear Results</button>
+            </div>
+            <div class="discovery-grid" id="search-results" aria-live="polite"></div>
+          </div>
+
+          <div class="similar-panel" id="similar-panel" hidden>
+            <h3 class="visually-hidden">Similar Products</h3>
+            <div class="similar-header">
+              <div class="similar-anchor">
+                <span class="anchor-badge">Anchor Product</span>
+                <strong id="anchor-name"></strong>
+                <span class="mono muted" id="anchor-code"></span>
+              </div>
+              <div class="similar-nav-actions">
+                <button type="button" class="btn btn-outline" id="similar-back" hidden>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                  Previous Product
+                </button>
+                <button type="button" class="btn btn-outline" id="similar-to-recs" hidden>Back to Recommendations</button>
+                <button type="button" class="btn btn-outline" id="similar-close">Close</button>
+              </div>
+            </div>
+            <div class="discovery-grid" id="similar-list" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Recommendation Analytics ============ -->
+    <section class="section" id="analytics" aria-labelledby="bench-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Offline Evaluation</p>
+            <h2 id="bench-title" class="section-title">Recommendation Analytics</h2>
+            <p class="section-sub" id="analytics-sub">Temporal 30-day holdout evaluation across all six ranking and catalog-diversity metrics.</p>
+          </div>
+          <div class="analytics-legend" aria-label="Model color legend">
+            <span class="legend-item"><span class="legend-dot hybrid"></span>Hybrid</span>
+            <span class="legend-item"><span class="legend-dot model"></span>ALS / Item-KNN</span>
+            <span class="legend-item"><span class="legend-dot baseline"></span>Popularity</span>
+          </div>
+        </div>
+
+        <div class="notice" id="analytics-error" role="alert" hidden></div>
+
+        <div class="analytics-insights" id="analytics-insights" hidden></div>
+
+        <div class="bench-grid" id="bench-grid" aria-live="polite">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <p class="analytics-disclaimer muted" id="analytics-disclaimer">
+          Note: These metrics reflect offline evaluation on historical held-out transactions (30-day temporal split) and are not guarantees of real-world online recommendation quality.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>CartPulse</strong>
+        <span class="muted">Implicit ALS (from scratch) · Item-KNN · TF-IDF Cold-Start · FastAPI</span>
+      </div>
+      <span class="mono muted">Dataset: UCI Online Retail (2010–2011)</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
